@@ -10,7 +10,6 @@ import appeng.api.networking.crafting.ICraftingJob;
 import appeng.api.networking.crafting.ICraftingLink;
 import appeng.api.networking.security.IActionHost;
 import appeng.api.storage.data.IAEItemStack;
-import appeng.container.ContainerOpenContext;
 import appeng.container.implementations.ContainerCraftConfirm;
 import appeng.container.implementations.ContainerPatternEncoder;
 import appeng.container.implementations.CraftingCPURecord;
@@ -55,7 +54,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fluids.FluidStack;
@@ -285,15 +283,8 @@ public class CoreModHooks {
                 container.setAutoStart(false);
                 if (g == null) {
                     container.setJob(cc.beginCraftingJob(container.getWorld(), grid, container.getActionSrc(), result.getOutput(), null));
-                } else if (container.getOpenContext() != null) {
-                    final ContainerOpenContext context = container.getOpenContext();
-                    InventoryHandler.openGui(
-                        container.getInventoryPlayer().player,
-                        container.getInventoryPlayer().player.world,
-                        new BlockPos(Ae2Reflect.getContextX(context), Ae2Reflect.getContextY(context), Ae2Reflect.getContextZ(context)),
-                        container.getOpenContext().getSide().getFacing(),
-                        originalGui
-                    );
+                } else {
+                    InventoryHandler.reopenGui(container.getInventoryPlayer().player, container, originalGui);
                 }
             }
         }

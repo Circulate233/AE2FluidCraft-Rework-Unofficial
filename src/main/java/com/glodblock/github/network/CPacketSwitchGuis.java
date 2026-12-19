@@ -1,14 +1,11 @@
 package com.glodblock.github.network;
 
 import appeng.container.AEBaseContainer;
-import appeng.container.ContainerOpenContext;
 import com.glodblock.github.inventory.GuiType;
 import com.glodblock.github.inventory.InventoryHandler;
-import com.glodblock.github.util.Ae2Reflect;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.Container;
-import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
@@ -46,22 +43,9 @@ public class CPacketSwitchGuis implements IMessage {
             }
             final EntityPlayerMP player = ctx.getServerHandler().player;
             final Container cont = player.openContainer;
-            if (!(cont instanceof AEBaseContainer)) {
-                return null;
+            if (cont instanceof final AEBaseContainer container) {
+                player.getServerWorld().addScheduledTask(() -> InventoryHandler.reopenGui(player, container, message.guiType));
             }
-            final ContainerOpenContext context = ((AEBaseContainer) cont).getOpenContext();
-            if (context == null) {
-                return null;
-            }
-            player.getServerWorld().addScheduledTask(
-                    () -> InventoryHandler.openGui(
-                            player,
-                            player.world,
-                            new BlockPos(Ae2Reflect.getContextX(context), Ae2Reflect.getContextY(context), Ae2Reflect.getContextZ(context)),
-                            context.getSide().getFacing(),
-                            message.guiType
-                    )
-            );
             return null;
         }
 

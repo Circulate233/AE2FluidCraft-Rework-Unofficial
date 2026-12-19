@@ -16,10 +16,8 @@ import com.glodblock.github.client.container.ContainerFCCraftConfirm;
 import com.glodblock.github.client.container.ContainerItemAmountChange;
 import com.glodblock.github.inventory.GuiType;
 import com.glodblock.github.inventory.InventoryHandler;
-import com.glodblock.github.util.Ae2Reflect;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
@@ -84,12 +82,7 @@ public class CPacketInventoryAction implements IMessage {
                     final ContainerOpenContext context = baseContainer.getOpenContext();
                     if (message.action == Action.CHANGE_AMOUNT) {
                         if (context != null) {
-                            InventoryHandler.openGui(
-                                sender,
-                                Ae2Reflect.getContextWorld(context),
-                                new BlockPos(Ae2Reflect.getContextX(context), Ae2Reflect.getContextY(context), Ae2Reflect.getContextZ(context)),
-                                context.getSide().getFacing(),
-                                GuiType.ITEM_AMOUNT_SET);
+                            InventoryHandler.reopenGui(sender, baseContainer, GuiType.ITEM_AMOUNT_SET);
                             final int amt = (int) message.stack.getStackSize();
                             FluidCraft.proxy.netHandler.sendTo(new SPacketSetItemAmount(amt), sender);
                             if (sender.openContainer instanceof final ContainerItemAmountChange iac) {
@@ -104,13 +97,7 @@ public class CPacketInventoryAction implements IMessage {
                     }
                     if (message.action == Action.AUTO_CRAFT) {
                         if (context != null) {
-                            InventoryHandler.openGui(
-                                sender,
-                                Ae2Reflect.getContextWorld(context),
-                                new BlockPos(Ae2Reflect.getContextX(context), Ae2Reflect.getContextY(context), Ae2Reflect.getContextZ(context)),
-                                context.getSide().getFacing(),
-                                GuiType.FLUID_CRAFT_AMOUNT
-                            );
+                            InventoryHandler.reopenGui(sender, baseContainer, GuiType.FLUID_CRAFT_AMOUNT);
                             if (sender.openContainer instanceof final ContainerCraftAmount cca) {
                                 if (message.stack != null) {
                                     cca.getCraftingItem().putStack(message.stack.getDefinition());
@@ -133,13 +120,7 @@ public class CPacketInventoryAction implements IMessage {
                             try {
                                 final ICraftingGrid cg = g.getCache(ICraftingGrid.class);
                                 futureJob = cg.beginCraftingJob(cca.getWorld(), cca.getGrid(), cca.getActionSrc(), cca.getItemToCraft(), null);
-                                InventoryHandler.openGui(
-                                    sender,
-                                    Ae2Reflect.getContextWorld(context),
-                                    new BlockPos(Ae2Reflect.getContextX(context), Ae2Reflect.getContextY(context), Ae2Reflect.getContextZ(context)),
-                                    context.getSide().getFacing(),
-                                    GuiType.FLUID_CRAFT_CONFIRM
-                                );
+                                InventoryHandler.reopenGui(sender, baseContainer, GuiType.FLUID_CRAFT_CONFIRM);
                                 if (sender.openContainer instanceof final ContainerFCCraftConfirm ccc) {
                                     ccc.setAutoStart(message.slot == 1);
                                     ccc.setJob(futureJob);

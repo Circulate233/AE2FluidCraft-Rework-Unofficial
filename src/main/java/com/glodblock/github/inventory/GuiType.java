@@ -352,8 +352,32 @@ public enum GuiType {
 
         protected final Class<T> invClass;
 
-        private static boolean isItemHostPosition(final BlockPos pos) {
+        protected boolean isItemHostPosition(final BlockPos pos) {
             return pos.getZ() == Integer.MIN_VALUE;
+        }
+
+        @Nullable
+        protected T getItemInventory(final EntityPlayer player, final BlockPos pos) {
+            final int slot = pos.getX();
+            final ItemStack terminal;
+            if (pos.getY() == 0 && slot >= 0 && slot < player.inventory.getSizeInventory()) {
+                terminal = player.inventory.getStackInSlot(slot);
+            } else if (pos.getY() == 1 && Loader.isModLoaded("baubles")) {
+                terminal = getStackInBaubleSlot(player, slot);
+            } else {
+                return null;
+            }
+            if (terminal == null || terminal.isEmpty()) {
+                return null;
+            }
+            final Object holder = getItemGuiObject(terminal, player, player.world, slot, pos.getY(), pos.getZ());
+            return invClass.isInstance(holder) ? invClass.cast(holder) : null;
+        }
+
+        @Optional.Method(modid = "baubles")
+        private static ItemStack getStackInBaubleSlot(final EntityPlayer player, final int slot) {
+            final var baubles = BaublesApi.getBaublesHandler(player);
+            return slot >= 0 && slot < baubles.getSlots() ? baubles.getStackInSlot(slot) : ItemStack.EMPTY;
         }
 
         public TileGuiFactory(final Class<T> invClass) {
@@ -453,33 +477,15 @@ public enum GuiType {
             super(invClass);
         }
 
+        @Override
+        protected boolean isItemHostPosition(final BlockPos pos) {
+            return super.isItemHostPosition(pos) || (pos.getY() == 0 && pos.getZ() == 0);
+        }
+
         @Nullable
         @Override
         protected T getInventory(final TileEntity tile, final EntityPlayer player, final EnumFacing face, final BlockPos pos) {
-            if (pos.getZ() == Integer.MIN_VALUE || (pos.getY() == 0 && pos.getZ() == 0)) {
-                ItemStack terminal = ItemStack.EMPTY;
-                if (pos.getY() == 0) { // main inventory
-                    terminal = player.inventory.getStackInSlot(pos.getX());
-                } else if (pos.getY() == 1 && Loader.isModLoaded("baubles")) { // baubles inventory
-                    terminal = getStackInBaubleSlot(player, pos.getX());
-                }
-                if (terminal == null || terminal.isEmpty()) {
-                    return null;
-                }
-                final Object holder = getItemGuiObject(terminal, player, player.world, pos.getX(), pos.getY(), pos.getZ());
-                if (invClass.isInstance(holder)) {
-                    return invClass.cast(holder);
-                }
-            }
-            return null;
-        }
-
-        @Optional.Method(modid = "baubles")
-        private static ItemStack getStackInBaubleSlot(final EntityPlayer player, final int slot) {
-            if (slot >= 0 && slot < BaublesApi.getBaublesHandler(player).getSlots()) {
-                return BaublesApi.getBaublesHandler(player).getStackInSlot(slot);
-            }
-            return null;
+            return isItemHostPosition(pos) ? getItemInventory(player, pos) : null;
         }
 
     }
@@ -493,30 +499,7 @@ public enum GuiType {
         @Nullable
         @Override
         protected T getInventory(final TileEntity tile, final EntityPlayer player, final EnumFacing face, final BlockPos pos) {
-            if (pos.getZ() == Integer.MIN_VALUE || (pos.getY() == 0 && pos.getZ() == 0)) {
-                ItemStack terminal = ItemStack.EMPTY;
-                if (pos.getY() == 0) { // main inventory
-                    terminal = player.inventory.getStackInSlot(pos.getX());
-                } else if (pos.getY() == 1 && Loader.isModLoaded("baubles")) { // baubles inventory
-                    terminal = getStackInBaubleSlot(player, pos.getX());
-                }
-                if (terminal == null || terminal.isEmpty()) {
-                    return null;
-                }
-                final Object holder = getItemGuiObject(terminal, player, player.world, pos.getX(), pos.getY(), pos.getZ());
-                if (invClass.isInstance(holder)) {
-                    return invClass.cast(holder);
-                }
-            }
-            return super.getInventory(tile, player, face, pos);
-        }
-
-        @Optional.Method(modid = "baubles")
-        private static ItemStack getStackInBaubleSlot(final EntityPlayer player, final int slot) {
-            if (slot >= 0 && slot < BaublesApi.getBaublesHandler(player).getSlots()) {
-                return BaublesApi.getBaublesHandler(player).getStackInSlot(slot);
-            }
-            return null;
+            return isItemHostPosition(pos) ? getItemInventory(player, pos) : super.getInventory(tile, player, face, pos);
         }
 
     }
@@ -530,30 +513,7 @@ public enum GuiType {
         @Nullable
         @Override
         protected T getInventory(final TileEntity tile, final EntityPlayer player, final EnumFacing face, final BlockPos pos) {
-            if (pos.getZ() == Integer.MIN_VALUE || (pos.getY() == 0 && pos.getZ() == 0)) {
-                ItemStack terminal = ItemStack.EMPTY;
-                if (pos.getY() == 0) {
-                    terminal = player.inventory.getStackInSlot(pos.getX());
-                } else if (pos.getY() == 1 && Loader.isModLoaded("baubles")) {
-                    terminal = getStackInBaubleSlot(player, pos.getX());
-                }
-
-                if (terminal == null || terminal.isEmpty()) {
-                    return null;
-                }
-
-                final Object holder = GuiType.getItemGuiObject(terminal, player, player.world, pos.getX(), pos.getY(), pos.getZ());
-                if (this.invClass.isInstance(holder)) {
-                    return this.invClass.cast(holder);
-                }
-            }
-
-            return super.getInventory(tile, player, face, pos);
-        }
-
-        @Optional.Method(modid = "baubles")
-        private static ItemStack getStackInBaubleSlot(final EntityPlayer player, final int slot) {
-            return slot >= 0 && slot < BaublesApi.getBaublesHandler(player).getSlots() ? BaublesApi.getBaublesHandler(player).getStackInSlot(slot) : null;
+            return isItemHostPosition(pos) ? getItemInventory(player, pos) : super.getInventory(tile, player, face, pos);
         }
 
     }

@@ -1,5 +1,6 @@
 package com.glodblock.github.network;
 
+import appeng.api.implementations.guiobjects.IGuiItemObject;
 import appeng.container.ContainerOpenContext;
 import appeng.container.slot.SlotFake;
 import appeng.core.sync.GuiBridge;
@@ -13,7 +14,6 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
@@ -62,30 +62,16 @@ public class CPacketPatternValueSet implements IMessage {
                     final ContainerOpenContext context = cpv.getOpenContext();
                     if (context != null) {
                         if (message.isFC) {
-                            InventoryHandler.openGui(
-                                player,
-                                player.world,
-                                new BlockPos(Ae2Reflect.getContextX(context), Ae2Reflect.getContextY(context), Ae2Reflect.getContextZ(context)),
-                                context.getSide().getFacing(),
-                                (GuiType) message.originGui
-                            );
+                            InventoryHandler.reopenGui(player, cpv, (GuiType) message.originGui);
+                        } else if (cpv.getTarget() instanceof IGuiItemObject) {
+                            Platform.openGUI(player, Ae2Reflect.getContextX(context), (GuiBridge) message.originGui,
+                                    Ae2Reflect.getContextY(context) == 1);
                         } else {
-                            var tile = context.getTile();
-                            if (tile != null) {
-                                Platform.openGUI(
-                                    player,
-                                    tile,
-                                    context.getSide(),
-                                    (GuiBridge) message.originGui
-                                );
-                            } else {
-                                Platform.openGUI(
-                                    player,
-                                    Ae2Reflect.getContextX(context),
-                                    (GuiBridge) message.originGui,
-                                    Ae2Reflect.getContextY(context) == 1
-                                );
+                            final var tile = context.getTile();
+                            if (tile == null) {
+                                return;
                             }
+                            Platform.openGUI(player, tile, context.getSide(), (GuiBridge) message.originGui);
                         }
                         if (player.openContainer instanceof FCFluidPatternContainer) {
                             final Slot slot = player.openContainer.getSlot(message.valueIndex);
